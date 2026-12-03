@@ -33,12 +33,12 @@ fi
 
 # 3. Build the contract
 echo "Building Soroban contract WASM..."
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
-WASM_FILE="target/wasm32-unknown-unknown/release/staffpurse_anchor.wasm"
+WASM_FILE="target/wasm32v1-none/release/staffpurse_anchor.wasm"
 if [ ! -f "$WASM_FILE" ]; then
   # Fallback check if package name is different
-  WASM_FILE=$(find target/wasm32-unknown-unknown/release -maxdepth 1 -name "*.wasm" ! -name "*.optimized.wasm" | head -n 1)
+  WASM_FILE=$(find target/wasm32v1-none/release -maxdepth 1 -name "*.wasm" ! -name "*.optimized.wasm" | head -n 1)
 fi
 
 if [ -z "$WASM_FILE" ] || [ ! -f "$WASM_FILE" ]; then

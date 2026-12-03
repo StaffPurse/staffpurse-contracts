@@ -29,10 +29,10 @@ Written in **Rust** using the `soroban-sdk`. The contract acts as an immutable k
 
 ```bash
 # Add WebAssembly target
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # Build the Soroban contract
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Run tests
 cargo test
