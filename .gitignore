@@ -13,3 +13,6 @@ __pycache__/
 *.tmp
 *.temp
 .DS_Store
+
+# Soroban test snapshot output
+/test_snapshots/
