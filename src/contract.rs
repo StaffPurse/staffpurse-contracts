@@ -63,6 +63,20 @@ impl StaffPurseAnchor {
         root
     }
 
+    pub fn set_admin(env: Env, new_admin: Address) -> Result<(), ContractError> {
+        let admin = Self::admin(&env)?;
+        admin.require_auth();
+
+        env.storage().instance().set(&DataKey::Admin, &new_admin);
+        Self::bump_instance(&env);
+
+        Ok(())
+    }
+
+    pub fn get_admin(env: Env) -> Result<Address, ContractError> {
+        Self::admin(&env)
+    }
+
     fn admin(env: &Env) -> Result<Address, ContractError> {
         env.storage()
             .instance()
