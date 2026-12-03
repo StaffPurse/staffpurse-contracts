@@ -38,6 +38,26 @@ cargo build --target wasm32v1-none --release
 cargo test
 ```
 
+## 📡 Testnet deployment
+
+| | |
+|---|---|
+| Contract | `CBBIYZV3L4K5RZAO7HD76A4WHT2JGGTN7ESAGPLZ3OMCJLSCSDLQTYBJ` |
+| Network | Stellar testnet |
+| Deployed | 2026-09-14 |
+| Wasm hash | `fbe1b7caad3f352178821ae5cf4e688dde8d5623796d2c2a44c996dd0ddf512a` |
+| State | 1 anchored root, 3 invocations, 0 failed calls |
+
+This deployment predates the storage lifetime fix and `set_admin`, so it is the
+old surface: roots there are not bumped and the admin cannot be rotated. A
+deployment of the current contract replaces it. Every deployment writes
+`deployments/<network>.env`, which carries the contract id and admin address.
+
+Verify it against the explorer with
+`https://stellar.expert/explorer/testnet/contract/CBBIYZV3L4K5RZAO7HD76A4WHT2JGGTN7ESAGPLZ3OMCJLSCSDLQTYBJ`,
+or read it directly with
+`stellar contract invoke --id CBBIYZV3L4K5RZAO7HD76A4WHT2JGGTN7ESAGPLZ3OMCJLSCSDLQTYBJ --network testnet -- get_root --batch_date <YYYYMMDD>`.
+
 ## 🤝 Contributing
 
 Please read our [Contributing Guidelines](CONTRIBUTING.md) and [Security Policy](SECURITY.md) before submitting pull requests. All PRs must pass the CI gates and follow our code quality standards.
