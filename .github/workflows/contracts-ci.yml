@@ -35,6 +35,29 @@ jobs:
       - name: Run Clippy linter
         run: cargo clippy --workspace --all-targets -- -D warnings
 
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+
+      - name: Cache cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: .
+
+      - name: Build the contract to wasm
+        run: cargo build --locked --release --target wasm32-unknown-unknown
+
+      - name: Report the wasm size
+        run: ls -l target/wasm32-unknown-unknown/release/*.wasm
+
   test:
     runs-on: ubuntu-latest
     steps:
