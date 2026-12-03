@@ -1,6 +1,9 @@
 use crate::errors::ContractError;
 use crate::events::publish_anchored_event;
-use crate::storage::DataKey;
+use crate::storage::{
+    DataKey, INSTANCE_BUMP_AMOUNT, INSTANCE_BUMP_THRESHOLD, PERSISTENT_BUMP_AMOUNT,
+    PERSISTENT_BUMP_THRESHOLD,
+};
 use soroban_sdk::{contract, contractimpl, Address, BytesN, Env, Symbol};
 
 #[contract]
@@ -12,7 +15,10 @@ impl StaffPurseAnchor {
         if env.storage().instance().has(&DataKey::Admin) {
             return Err(ContractError::AlreadyInitialized);
         }
+
         env.storage().instance().set(&DataKey::Admin, &admin);
+        Self::bump_instance(&env);
+
         Ok(())
     }
 
@@ -21,12 +27,7 @@ impl StaffPurseAnchor {
         batch_date: Symbol,
         root: BytesN<32>,
     ) -> Result<(), ContractError> {
-        let admin: Address = env
-            .storage()
-            .instance()
-            .get(&DataKey::Admin)
-            .ok_or(ContractError::NotInitialized)?;
-
+        let admin = Self::admin(&env)?;
         admin.require_auth();
 
         let key = DataKey::BatchDate(batch_date.clone());
@@ -35,6 +36,13 @@ impl StaffPurseAnchor {
         }
 
         env.storage().persistent().set(&key, &root);
+        env.storage().persistent().extend_ttl(
+            &key,
+            PERSISTENT_BUMP_THRESHOLD,
+            PERSISTENT_BUMP_AMOUNT,
+        );
+        Self::bump_instance(&env);
+
         publish_anchored_event(&env, batch_date, root);
 
         Ok(())
@@ -42,6 +50,29 @@ impl StaffPurseAnchor {
 
     pub fn get_root(env: Env, batch_date: Symbol) -> Option<BytesN<32>> {
         let key = DataKey::BatchDate(batch_date);
-        env.storage().persistent().get(&key)
+        let root: Option<BytesN<32>> = env.storage().persistent().get(&key);
+
+        if root.is_some() {
+            env.storage().persistent().extend_ttl(
+                &key,
+                PERSISTENT_BUMP_THRESHOLD,
+                PERSISTENT_BUMP_AMOUNT,
+            );
+        }
+
+        root
+    }
+
+    fn admin(env: &Env) -> Result<Address, ContractError> {
+        env.storage()
+            .instance()
+            .get(&DataKey::Admin)
+            .ok_or(ContractError::NotInitialized)
+    }
+
+    fn bump_instance(env: &Env) {
+        env.storage()
+            .instance()
+            .extend_ttl(INSTANCE_BUMP_THRESHOLD, INSTANCE_BUMP_AMOUNT);
     }
 }
