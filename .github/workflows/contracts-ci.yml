@@ -21,7 +21,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: stable
-          targets: wasm32-unknown-unknown
+          targets: wasm32v1-none
           components: rustfmt, clippy
 
       - name: Cache cargo dependencies
@@ -45,7 +45,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: stable
-          targets: wasm32-unknown-unknown
+          targets: wasm32v1-none
 
       - name: Cache cargo dependencies
         uses: Swatinem/rust-cache@v2
@@ -53,10 +53,10 @@ jobs:
           workspaces: .
 
       - name: Build the contract to wasm
-        run: cargo build --locked --release --target wasm32-unknown-unknown
+        run: cargo build --locked --release --target wasm32v1-none
 
       - name: Report the wasm size
-        run: ls -l target/wasm32-unknown-unknown/release/*.wasm
+        run: ls -l target/wasm32v1-none/release/*.wasm
 
   test:
     runs-on: ubuntu-latest
@@ -68,7 +68,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: stable
-          targets: wasm32-unknown-unknown
+          targets: wasm32v1-none
 
       - name: Cache cargo dependencies
         uses: Swatinem/rust-cache@v2
