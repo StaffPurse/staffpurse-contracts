@@ -47,6 +47,12 @@ cargo test
 | Deployed | 2026-09-14 |
 | Wasm hash | `fbe1b7caad3f352178821ae5cf4e688dde8d5623796d2c2a44c996dd0ddf512a` |
 | State | 1 anchored root, 3 invocations, 0 failed calls |
+| Anchored batch | `2026-09-08` |
+| Root | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| Anchor tx | `350e6bfef8513cfe82ea803c16025730bd0817f63c70e8d422906eefc3527e56` |
+
+That root is the empty Merkle tree's hash, so the deployment's single anchor
+committed zero records: the spend-record cache was empty when it anchored.
 
 This deployment predates the storage lifetime fix and `set_admin`, so it is the
 old surface: roots there are not bumped and the admin cannot be rotated. A
